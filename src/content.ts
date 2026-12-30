@@ -48,44 +48,47 @@ export const projects: Project[] = [
         height: 2610,
         copies: [1440, 2880],
         phoneCrop: { x: 0, y: 0.06, width: 0.58 },
-        alt: "Witch after a Codex turn, scrolled back to its edit: the agent's report on plan reviews by a Codex model and a Claude model, above a colored diff of tide.js and the command that checked it. A tools window lists the latest three tool calls, and the status line shows the model, context use and branch. The sidebar shows Codex and Claude usage.",
+        alt: "Witch in November 2026. Codex reports two plan reviews above a diff that adds --json to tide.js. Below the diff are the command that checks the change and three recent tool calls. The status line shows the model, context use and branch. The sidebar shows Codex and Claude Code usage.",
       },
       {
         src: "/work/witch/commands.webp",
         width: 2880,
         height: 1740,
         copies: [1440],
-        alt: "Witch's command palette: new and saved conversations, other sessions in the repository, task claims, model choice, delegated work, shared memory and runtime updates.",
+        alt: "Witch's November 2026 command palette lists conversations, task claims, model selection, delegation, file reviews, shared memory and the former runtime updater.",
       },
     ],
     sections: [
       {
         heading: "The problem",
         paragraphs: [
-          "I use two AI coding agents, each with its own terminal app, history and usage limits. I wanted one interface for both, notes every conversation can share, several sessions on one repository that don't take the same task, and work that continues on the other agent when one runs out of usage. All of it had to keep each agent's own prompts, permissions, settings and logins intact.",
+          "I use Codex and Claude Code on the same projects. Each has its own conversation history and usage limits. If one hits a limit halfway through a change, I want the other to know what we decided, what we tried and what still needs checking.",
         ],
       },
       {
         heading: "What I built",
         paragraphs: [
-          "A full-screen terminal interface with a scrolling conversation, a text box that grows as you type, a status line and a sidebar. It shows file changes as colored diffs, renders images in the terminal and supports clickable links. Behind it, a coordinator owns each conversation and each turn, and every Git operation on the shared notes. Adapters drive the Codex and Claude Code installed on the machine through each vendor's own interfaces, some of them experimental. Sessions coordinate through task claims, questions to each other, pauses and routing of delegated work between the two agents. Witch also follows up on pull requests. On a claimed pull request for the session's checked-out branch, it starts agent turns to resolve merge conflicts, repair failed checks and work through Copilot's review comments. After the pull request merges, Witch attempts to clean up the checkout when the conversation is idle and the branch is still at the merged commit.",
+          "Witch is a full-screen terminal app I built for macOS. I can switch agents in the middle of a conversation, read their diffs and follow the commands they run.",
+          "In the first screenshot, the task was to add --json to tide.js, a script that looks up tides by harbor. Above the diff, Codex reports the results of two plan reviews, one by a Codex model and one by a Claude model. Below it, a command tries the flag both before and after the harbor name.",
+          "Both screenshots are from November 2026. I've since removed the updater shown in the command palette. Witch now runs pinned versions of both agents by default.",
         ],
       },
       {
         heading: "How it works",
         paragraphs: [
-          "Codex runs through its app-server over stdio and Claude Code through the Claude Agent SDK. Each agent's own data types stay inside its adapter.",
-          "The shared notes live in their own Git repository. Each conversation edits its own branch, and finished changes are published by rebasing onto main. Lines in the shared index merge instead of conflicting, and changes from a turn that was interrupted or failed wait for the user to accept or discard them.",
-          "Witch instructs each agent to hand work to another only through it. Unless a model is named, it then picks the agent and model from my delegation settings and each account's remaining usage, and it shows the choice and its reason in the conversation. It also instructs an agent to have a plan it writes reviewed this way before presenting it, and a /review command runs rounds of reviewers over files, with a correction turn after each round that reports findings.",
-          "I recorded real sessions with each agent, and the tests replay them through the production adapters without logging in or spending usage. Outgoing Codex requests are checked against Codex's own schema, and a manifest records the exact versions tested.",
-          "When an agent reports that its usage is exhausted during a turn I started, Witch continues the conversation on the other agent if that one has capacity and a comparable model. Error text or an ordinary rate limit alone does not trigger a switch.",
-          "Witch updates the agents' own command-line tools only when I confirm. It installs the exact version and checks it, including resuming a conversation the previous version started. If the new version fails those checks, Witch tries to put the old one back and checks that it starts, and a failed recovery leaves that installation blocked.",
+          "I wrote two adapters. One talks to the Codex app-server over standard input and output. The other uses the Claude Agent SDK. If I start a turn with one agent and it runs out of usage, Witch checks whether the other has a suitable model with capacity. It can then reconstruct the task from the transcript and hand it over.",
+          "For decisions that need to outlast a conversation, Witch keeps shared notes in a separate Git repository. Each conversation edits its own branch. If I interrupt a turn that changed the notes, I can review the edits and accept or discard them.",
+          "Witch can send a plan to Codex and Claude Code for independent reviews. For read-only work it can also run opencode with a model on OpenRouter or a local model in LM Studio.",
+          "For a typical code change, Witch tells the agent to run /review before pushing. If reviewers find a blocker in the changed files, a second pass checks the agent's response against the code. If that pass finds a new or unresolved blocker, Witch ends the review. Before pushing, the agent must fix each remaining blocker or give a reason for declining it.",
+          "When I run several sessions on a repository, only one can claim a given issue. A session can also claim a pull request. While it has that branch checked out, Witch can start a new turn to handle review comments from collaborators and bots, fix a failing check or resolve a merge conflict.",
         ],
       },
       {
         heading: "Where it stands",
         paragraphs: [
-          "Open source under the MIT license since November 2026, published as is with no promise of support. Version 0.1.0, built for my own work on macOS, and as far as I know I am its only user. It has automated many tasks I used to run by hand, and it lets me work with Claude Code and Codex at the same time. The repository has 230 test files, and every pull request and every push to main runs type checks, lint, tests and a build on Linux.",
+          "I can leave one session watching a pull request while I work on the next change with the other agent. I no longer have to copy feedback from GitHub into the right conversation.",
+          "I recorded sessions with both agents so my tests can replay them through Witch's adapters without using either account's quota. One test closes a session, reopens it by ID and checks the next reply.",
+          "I publish Witch's source under the PolyForm Noncommercial 1.0.0 license, with no promise of support.",
         ],
       },
     ],
